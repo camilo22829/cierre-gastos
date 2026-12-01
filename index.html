@@ -58,8 +58,9 @@
         <span>★ Crespibank</span>
         <span id="badge-alerta-crespibank" class="hidden bg-amber-500/20 text-amber-300 text-[10px] px-1.5 py-0.5 rounded-full font-bold">!</span>
       </button>
-      <button onclick="cambiarPestana('quiminsa')" id="tab-quiminsa" class="px-4 py-2 rounded-lg hover:bg-slate-800 text-slate-400 transition">
-        🏢 Puente Quiminsa
+      <button onclick="cambiarPestana('quiminsa')" id="tab-quiminsa" class="px-4 py-2 rounded-lg hover:bg-slate-800 text-slate-400 transition flex items-center gap-1.5">
+        <span>🏢 Puente Quiminsa</span>
+        <span id="badge-tab-quiminsa" class="hidden bg-emerald-500/20 text-emerald-300 text-[10px] px-1.5 py-0.5 rounded-full font-bold">+</span>
       </button>
       <button onclick="cambiarPestana('ano')" id="tab-ano" class="px-4 py-2 rounded-lg hover:bg-slate-800 text-slate-400 transition">Histórico Anual</button>
     </nav>
@@ -71,7 +72,7 @@
         <div class="bg-emerald-950/25 border border-emerald-500/40 p-5 rounded-xl">
           <p class="text-xs text-emerald-300 font-semibold" id="lbl-total-ingresos">Total Plata que Ingresa</p>
           <p class="text-2xl font-extrabold text-emerald-400 mt-1" id="monto-total-ingresos">$0 <span class="text-xs font-normal text-slate-400">COP</span></p>
-          <p class="text-xs text-slate-300 mt-2" id="sub-total-ingresos">Intereses + Capital + Otros</p>
+          <p class="text-xs text-slate-300 mt-2" id="sub-total-ingresos">Intereses + Capital + Ganancias</p>
         </div>
 
         <!-- 2. Gasto Real -->
@@ -88,11 +89,11 @@
           <p class="text-xs text-slate-400 mt-2" id="sub-rendimientos">Rendimientos cobrados</p>
         </div>
 
-        <!-- 4. Otros Ingresos / Abonos Capital -->
+        <!-- 4. Capital & Ganancias / Otros Ingresos -->
         <div class="bg-slate-800/60 border border-sky-500/30 p-5 rounded-xl">
-          <p class="text-xs text-sky-300">Capital & Otros Ingresos</p>
+          <p class="text-xs text-sky-300">Capital & Ganancias Extra</p>
           <p class="text-2xl font-extrabold text-sky-400 mt-1" id="monto-otros-ingresos">$0 <span class="text-xs font-normal text-slate-400">COP</span></p>
-          <p class="text-xs text-slate-400 mt-2" id="sub-otros-ingresos">Abonos capital y entradas</p>
+          <p class="text-xs text-slate-400 mt-2" id="sub-otros-ingresos">Abonos capital y ganancias puente</p>
         </div>
 
         <!-- 5. Balance Neto del Periodo -->
@@ -196,19 +197,35 @@
         <div class="flex flex-col lg:flex-row justify-between items-start lg:items-center gap-3">
           <div>
             <h3 class="text-base font-semibold text-slate-200">Balance Fondos Puente — Quiminsa SAS</h3>
-            <p class="text-xs text-slate-400 mt-0.5">Control de gastos asumidos por ti y cruces de desembolsos recibidos por cualquier medio.</p>
+            <p class="text-xs text-slate-400 mt-0.5">Cruza desembolsos, salda deudas a $0 o convierte cualquier excedente (saldo a favor) en ganancia neta.</p>
           </div>
           <div class="flex flex-wrap items-center gap-2">
             <span id="badge-saldo-quiminsa" class="px-3 py-1.5 bg-amber-500/20 text-amber-300 border border-amber-500/30 text-xs font-bold rounded-lg">
-              Saldo por Cobrar: $673.354 COP
+              Saldo por Cobrar: $0 COP
             </span>
             <button onclick="abrirModalQuiminsa('Gasto Puente')" class="bg-amber-600 hover:bg-amber-500 text-white text-xs font-bold px-3 py-1.5 rounded-lg transition">
               + Gasto Manual
             </button>
-            <button onclick="abrirModalQuiminsa('Reintegro / Cruce')" class="bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold px-3 py-1.5 rounded-lg transition">
-              ✔ Cruzar Desembolso
+            <button onclick="abrirModalQuiminsa('Reintegro / Cruce')" class="bg-sky-600 hover:bg-sky-500 text-white text-xs font-bold px-3 py-1.5 rounded-lg transition">
+              ⇄ Cruzar Desembolso
+            </button>
+            <button id="btn-saldar-quiminsa" onclick="saldarDeudaTotalQuiminsa()" class="hidden bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold px-3 py-1.5 rounded-lg shadow transition">
+              ✔ Saldar Deuda Total
+            </button>
+            <button id="btn-ganancia-quiminsa" onclick="abrirModalQuiminsa('Ganancia Aplicada')" class="hidden bg-purple-600 hover:bg-purple-500 text-white text-xs font-bold px-3 py-1.5 rounded-lg shadow transition">
+              💰 Convertir a Ganancia
             </button>
           </div>
+        </div>
+
+        <!-- Banner informativo cuando existe Saldo a Favor -->
+        <div id="banner-saldo-favor-quiminsa" class="hidden mt-4 bg-purple-950/35 border border-purple-500/40 p-3.5 rounded-xl flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2">
+          <div class="text-xs text-purple-200">
+            <span class="font-bold text-purple-300">✨ Tienes un Saldo a Favor en Puente Quiminsa:</span> Quiminsa te transfirió más de lo que debían. Puedes dejarlo como colchón para futuros gastos o cruzarlo ahora mismo como <span class="font-bold text-emerald-300">Ganancia Neta del Mes</span>.
+          </div>
+          <button onclick="abrirModalQuiminsa('Ganancia Aplicada')" class="shrink-0 bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold px-3 py-1.5 rounded-lg transition">
+            ✔ Cruzar como Ganancia
+          </button>
         </div>
 
         <div id="lista-movimientos-quiminsa" class="mt-5 space-y-3"></div>
@@ -290,7 +307,7 @@
     </div>
   </div>
 
-  <!-- MODAL 2: PUENTE QUIMINSA -->
+  <!-- MODAL 2: PUENTE QUIMINSA (GASTO / CRUCE / SALDO A FAVOR -> GANANCIA) -->
   <div id="modal-quiminsa" class="fixed inset-0 bg-black/80 backdrop-blur-sm hidden items-center justify-center p-4 z-50">
     <div class="bg-slate-800 border border-amber-500/50 rounded-2xl max-w-md w-full p-6 shadow-2xl space-y-4">
       <div class="flex items-center justify-between border-b border-slate-700 pb-3">
@@ -300,22 +317,30 @@
         <button onclick="cerrarModalQuiminsa()" class="text-slate-400 hover:text-white text-sm">✕</button>
       </div>
 
+      <div id="info-saldo-modal-quiminsa" class="bg-slate-900/70 p-2.5 rounded-lg border border-slate-700 text-xs text-slate-300">
+        Estado actual: <span id="txt-saldo-modal-quiminsa" class="font-bold text-white">$0 COP</span>
+      </div>
+
       <div class="space-y-3">
         <div>
-          <label class="block text-xs font-semibold text-slate-300 mb-1" id="lbl-quiminsa-concepto">Concepto o detalle del gasto / desembolso</label>
-          <input type="text" id="input-quiminsa-concepto" placeholder="Ej: Viáticos visita planta / Pago transferencia" class="w-full bg-slate-900 border border-slate-600 rounded-lg p-2.5 text-sm text-white focus:border-amber-400 outline-none">
+          <label class="block text-xs font-semibold text-slate-300 mb-1" id="lbl-quiminsa-concepto">Concepto o detalle del movimiento</label>
+          <input type="text" id="input-quiminsa-concepto" placeholder="Ej: Reintegro factura / Excedente a ganancia" class="w-full bg-slate-900 border border-slate-600 rounded-lg p-2.5 text-sm text-white focus:border-amber-400 outline-none">
         </div>
 
         <div>
-          <label class="block text-xs font-semibold text-slate-300 mb-1">Monto (COP)</label>
-          <input type="number" id="input-quiminsa-monto" placeholder="Ej: 250000" class="w-full bg-slate-900 border border-slate-600 rounded-lg p-2.5 text-sm font-bold text-white focus:border-amber-400 outline-none">
+          <div class="flex justify-between items-center mb-1">
+            <label class="block text-xs font-semibold text-slate-300">Monto (COP)</label>
+            <button type="button" onclick="autocompletarMontoQuiminsa()" id="btn-autocompletar-quiminsa" class="text-[11px] text-emerald-400 hover:underline font-semibold">Usar saldo exacto</button>
+          </div>
+          <input type="number" id="input-quiminsa-monto" oninput="previsualizarCruceQuiminsa()" placeholder="Ej: 250000" class="w-full bg-slate-900 border border-slate-600 rounded-lg p-2.5 text-sm font-bold text-white focus:border-amber-400 outline-none">
+          <p class="text-[11px] text-purple-300 mt-1 hidden" id="preview-resultado-quiminsa"></p>
         </div>
 
-        <div>
+        <div id="bloque-medio-quiminsa">
           <label class="block text-xs font-semibold text-slate-300 mb-1">Medio de pago / recepción</label>
           <select id="select-quiminsa-medio" class="w-full bg-slate-900 border border-slate-600 rounded-lg p-2.5 text-sm text-white focus:border-amber-400 outline-none">
+            <option value="Transferencia Bancolombia / DAVIbank">Transferencia Bancolombia / DAVIbank</option>
             <option value="Efectivo / Caja Menor">Efectivo / Caja Menor</option>
-            <option value="Transferencia Otra Cuenta">Transferencia a otra cuenta</option>
             <option value="Tarjeta Crédito Personal">Tarjeta de Crédito Personal</option>
             <option value="Nequi / Daviplata">Nequi / Daviplata</option>
           </select>
@@ -372,6 +397,7 @@
     let chartHistInstance = null;
     let txCrespibankEnCurso = null;
     let tipoQuiminsaEnCurso = 'Gasto Puente';
+    let saldoNetoQuiminsaGlobal = 0; // > 0 = Te deben; < 0 = Saldo a favor tuyo
     let carteraGlobal = [];
     let movimientosGlobal = [];
 
@@ -440,7 +466,7 @@
         rendimientosBase: 332334,
         rendimientosSub: 'Óscar ($100k) + Yorlady ($232k)',
         otrosIngresosBase: 840000,
-        otrosIngresosSub: 'Abonos capital y otros ingresos',
+        otrosIngresosSub: 'Abonos capital y ganancias puente',
         estado: 'CONSOLIDADO - OK',
         estadoSub: 'Diferencia $0 COP | Cuentas al día',
         comerciosBase: [
@@ -479,7 +505,7 @@
           rendimientosNum: base ? base.rendimientosBase : 0,
           rendimientosSub: base ? base.rendimientosSub : 'Rendimientos cobrados',
           otrosIngresosNum: base ? base.otrosIngresosBase : 0,
-          otrosIngresosSub: base ? base.otrosIngresosSub : 'Abonos capital y entradas',
+          otrosIngresosSub: base ? base.otrosIngresosSub : 'Abonos capital y ganancias puente',
           estado: base && !esVigente ? base.estado : (esVigente ? 'EN CURSO - OK' : 'CERRADO - OK'),
           estadoSub: base && !esVigente ? base.estadoSub : 'Sincronización activa en vivo',
           comercios: base ? [...base.comerciosBase] : [],
@@ -584,7 +610,7 @@
             });
           } else if (tipo === 'Crespibank_Interes') {
             target.rendimientosNum += monto;
-          } else if (tipo === 'Crespibank_Capital' || tipo === 'Otro_Ingreso') {
+          } else if (tipo === 'Crespibank_Capital' || tipo === 'Otro_Ingreso' || tipo === 'Ganancia_Quiminsa') {
             target.otrosIngresosNum += monto;
           }
         }
@@ -624,27 +650,45 @@
     function renderizarPuenteQuiminsa(quiminsa) {
       const lista = document.getElementById('lista-movimientos-quiminsa');
       const badgeSaldo = document.getElementById('badge-saldo-quiminsa');
+      const btnSaldar = document.getElementById('btn-saldar-quiminsa');
+      const btnGanancia = document.getElementById('btn-ganancia-quiminsa');
+      const bannerFavor = document.getElementById('banner-saldo-favor-quiminsa');
+      const badgeTabQ = document.getElementById('badge-tab-quiminsa');
 
       if (!quiminsa || quiminsa.length === 0) {
+        saldoNetoQuiminsaGlobal = 0;
         lista.innerHTML = '<p class="text-xs text-slate-400">No hay movimientos registrados en Puente_Quiminsa.</p>';
         return;
       }
 
-      let saldoPendiente = 0;
+      let saldoNeto = 0;
       lista.innerHTML = quiminsa.slice().reverse().map(q => {
         const monto = parseFloat(q.Monto) || 0;
-        const esCruce = String(q.Tipo_Mov || '') === 'Reintegro / Cruce';
+        const tipoMov = String(q.Tipo_Mov || '');
+        const esCruce = tipoMov === 'Reintegro / Cruce';
+        const esGanancia = tipoMov === 'Ganancia Aplicada';
+
         if (esCruce) {
-          saldoPendiente -= monto;
+          saldoNeto -= monto;
         } else {
-          saldoPendiente += monto;
+          saldoNeto += monto; // Gasto Puente o Ganancia Aplicada (consume saldo a favor)
         }
 
-        const claseMonto = esCruce ? 'text-emerald-400' : 'text-amber-400';
-        const signo = esCruce ? '- ' : '+ ';
-        const badgeEstado = esCruce
-          ? '<span class="text-[10px] bg-emerald-500/20 text-emerald-300 px-2 py-0.5 rounded font-semibold">✔ Cruce / Reintegro</span>'
-          : '<span class="text-[10px] bg-amber-500/20 text-amber-300 px-2 py-0.5 rounded font-semibold">Pendiente Cobro</span>';
+        let claseMonto = 'text-amber-400';
+        let signo = '+ ';
+        let badgeEstado = '<span class="text-[10px] bg-amber-500/20 text-amber-300 px-2 py-0.5 rounded font-semibold">Pendiente Cobro</span>';
+
+        if (esCruce) {
+          claseMonto = 'text-sky-400';
+          signo = '- ';
+          badgeEstado = '<span class="text-[10px] bg-sky-500/20 text-sky-300 px-2 py-0.5 rounded font-semibold">⇄ Cruce / Desembolso</span>';
+        } else if (esGanancia) {
+          claseMonto = 'text-purple-400';
+          signo = '★ ';
+          badgeEstado = '<span class="text-[10px] bg-purple-500/20 text-purple-300 px-2 py-0.5 rounded font-semibold">💰 Ganancia Aplicada</span>';
+        } else if (String(q.Estado || '') === 'Saldado') {
+          badgeEstado = '<span class="text-[10px] bg-emerald-500/20 text-emerald-300 px-2 py-0.5 rounded font-semibold">✔ Saldado</span>';
+        }
 
         return `
           <div class="bg-slate-900/60 p-3.5 rounded-lg border border-slate-800 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2 text-sm">
@@ -660,11 +704,28 @@
         `;
       }).join('');
 
-      saldoPendiente = Math.max(0, saldoPendiente);
-      badgeSaldo.innerText = `Saldo por Cobrar: ${formatoCOP(saldoPendiente)} COP`;
-      badgeSaldo.className = saldoPendiente === 0
-        ? 'px-3 py-1.5 bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 text-xs font-bold rounded-lg'
-        : 'px-3 py-1.5 bg-amber-500/20 text-amber-300 border border-amber-500/30 text-xs font-bold rounded-lg';
+      saldoNetoQuiminsaGlobal = saldoNeto;
+      btnSaldar.classList.add('hidden');
+      btnGanancia.classList.add('hidden');
+      bannerFavor.classList.add('hidden');
+      badgeTabQ.classList.add('hidden');
+
+      if (saldoNeto > 0) {
+        badgeSaldo.innerText = `Por Cobrar a Quiminsa: ${formatoCOP(saldoNeto)} COP`;
+        badgeSaldo.className = 'px-3 py-1.5 bg-amber-500/20 text-amber-300 border border-amber-500/30 text-xs font-bold rounded-lg';
+        btnSaldar.classList.remove('hidden');
+      } else if (saldoNeto < 0) {
+        const saldoFavor = Math.abs(saldoNeto);
+        badgeSaldo.innerText = `✨ Saldo a Favor: ${formatoCOP(saldoFavor)} COP`;
+        badgeSaldo.className = 'px-3 py-1.5 bg-purple-500/20 text-purple-300 border border-purple-500/40 text-xs font-bold rounded-lg';
+        btnGanancia.classList.remove('hidden');
+        bannerFavor.classList.remove('hidden');
+        badgeTabQ.classList.remove('hidden');
+        badgeTabQ.innerText = '+ Favor';
+      } else {
+        badgeSaldo.innerText = `✔ Cuenta Saldada: $0 COP`;
+        badgeSaldo.className = 'px-3 py-1.5 bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 text-xs font-bold rounded-lg';
+      }
     }
 
     function renderizarCarteraCrespibank(cartera, movimientos) {
@@ -824,20 +885,99 @@
       tipoQuiminsaEnCurso = tipoMov;
       const titulo = document.getElementById('modal-quiminsa-titulo');
       const lblConcepto = document.getElementById('lbl-quiminsa-concepto');
-      document.getElementById('input-quiminsa-concepto').value = '';
-      document.getElementById('input-quiminsa-monto').value = '';
+      const inpConcepto = document.getElementById('input-quiminsa-concepto');
+      const inpMonto = document.getElementById('input-quiminsa-monto');
+      const txtSaldoModal = document.getElementById('txt-saldo-modal-quiminsa');
+      const btnAuto = document.getElementById('btn-autocompletar-quiminsa');
+      const bloqueMedio = document.getElementById('bloque-medio-quiminsa');
+
+      inpConcepto.value = '';
+      inpMonto.value = '';
+      bloqueMedio.classList.remove('hidden');
+      btnAuto.classList.add('hidden');
+
+      if (saldoNetoQuiminsaGlobal > 0) {
+        txtSaldoModal.innerText = `Por cobrar: ${formatoCOP(saldoNetoQuiminsaGlobal)} COP`;
+        txtSaldoModal.className = 'font-bold text-amber-400';
+      } else if (saldoNetoQuiminsaGlobal < 0) {
+        txtSaldoModal.innerText = `Saldo a favor disponible: ${formatoCOP(Math.abs(saldoNetoQuiminsaGlobal))} COP`;
+        txtSaldoModal.className = 'font-bold text-purple-400';
+      } else {
+        txtSaldoModal.innerText = '$0 COP (Cuenta al día)';
+        txtSaldoModal.className = 'font-bold text-emerald-400';
+      }
 
       if (tipoMov === 'Reintegro / Cruce') {
-        titulo.innerHTML = '<span>✔</span> Cruzar Desembolso / Reintegro Quiminsa';
-        lblConcepto.innerText = 'Detalle del reintegro o desembolso recibido';
+        titulo.innerHTML = '<span>⇄</span> Cruzar Desembolso / Reintegro Quiminsa';
+        lblConcepto.innerText = 'Detalle del desembolso o reintegro recibido';
+        inpConcepto.value = 'Desembolso / Reintegro Quiminsa';
+        if (saldoNetoQuiminsaGlobal > 0) {
+          btnAuto.classList.remove('hidden');
+          btnAuto.innerText = `Usar deuda exacta (${formatoCOP(saldoNetoQuiminsaGlobal)})`;
+        }
+      } else if (tipoMov === 'Ganancia Aplicada') {
+        titulo.innerHTML = '<span>💰</span> Convertir Saldo a Favor en Ganancia';
+        lblConcepto.innerText = 'Concepto de la ganancia generada';
+        inpConcepto.value = 'Rendimiento / Saldo a favor Puente Quiminsa';
+        bloqueMedio.classList.add('hidden');
+        if (saldoNetoQuiminsaGlobal < 0) {
+          const favor = Math.abs(saldoNetoQuiminsaGlobal);
+          inpMonto.value = favor;
+          btnAuto.classList.remove('hidden');
+          btnAuto.innerText = `Usar todo el saldo a favor (${formatoCOP(favor)})`;
+        }
       } else {
         titulo.innerHTML = '<span>🏢</span> Registrar Gasto Manual Puente Quiminsa';
         lblConcepto.innerText = 'Concepto del gasto pagado por ti';
       }
 
+      previsualizarCruceQuiminsa();
       const modal = document.getElementById('modal-quiminsa');
       modal.classList.remove('hidden');
       modal.classList.add('flex');
+    }
+
+    function autocompletarMontoQuiminsa() {
+      const inpMonto = document.getElementById('input-quiminsa-monto');
+      if (tipoQuiminsaEnCurso === 'Reintegro / Cruce' && saldoNetoQuiminsaGlobal > 0) {
+        inpMonto.value = saldoNetoQuiminsaGlobal;
+      } else if (tipoQuiminsaEnCurso === 'Ganancia Aplicada' && saldoNetoQuiminsaGlobal < 0) {
+        inpMonto.value = Math.abs(saldoNetoQuiminsaGlobal);
+      }
+      previsualizarCruceQuiminsa();
+    }
+
+    function previsualizarCruceQuiminsa() {
+      const preview = document.getElementById('preview-resultado-quiminsa');
+      const monto = parseFloat(document.getElementById('input-quiminsa-monto').value) || 0;
+      preview.classList.add('hidden');
+
+      if (tipoQuiminsaEnCurso === 'Reintegro / Cruce' && monto > 0) {
+        const restante = saldoNetoQuiminsaGlobal - monto;
+        preview.classList.remove('hidden');
+        if (restante === 0) {
+          preview.className = 'text-[11px] text-emerald-400 mt-1 font-semibold';
+          preview.innerText = '✔ Saldará exactamente la deuda completa a $0 COP.';
+        } else if (restante < 0) {
+          preview.className = 'text-[11px] text-purple-300 mt-1 font-semibold';
+          preview.innerText = `✨ Saldará la deuda y generará un Saldo a Favor de ${formatoCOP(Math.abs(restante))} COP.`;
+        } else {
+          preview.className = 'text-[11px] text-amber-300 mt-1';
+          preview.innerText = `Abono parcial: quedará un saldo por cobrar de ${formatoCOP(restante)} COP.`;
+        }
+      } else if (tipoQuiminsaEnCurso === 'Ganancia Aplicada' && monto > 0) {
+        preview.classList.remove('hidden');
+        preview.className = 'text-[11px] text-emerald-400 mt-1 font-semibold';
+        preview.innerText = `✔ Se sumará ${formatoCOP(monto)} COP como Ganancia Neta en Plata que Ingresa del mes.`;
+      }
+    }
+
+    function saldarDeudaTotalQuiminsa() {
+      if (saldoNetoQuiminsaGlobal <= 0) return;
+      abrirModalQuiminsa('Reintegro / Cruce');
+      document.getElementById('input-quiminsa-concepto').value = 'Saldado total cuenta Puente Quiminsa';
+      document.getElementById('input-quiminsa-monto').value = saldoNetoQuiminsaGlobal;
+      previsualizarCruceQuiminsa();
     }
 
     function cerrarModalQuiminsa() {
@@ -1151,7 +1291,7 @@
 
       document.getElementById('lbl-total-ingresos').innerText = `Plata que Ingresa (${data.titulo})`;
       document.getElementById('monto-total-ingresos').innerHTML = `${formatoCOP(totalIngresos)} <span class="text-xs font-normal text-slate-400">COP</span>`;
-      document.getElementById('sub-total-ingresos').innerText = `Interés ${formatoCOP(data.rendimientosNum)} + Otros ${formatoCOP(data.otrosIngresosNum)}`;
+      document.getElementById('sub-total-ingresos').innerText = `Interés ${formatoCOP(data.rendimientosNum)} + Extra ${formatoCOP(data.otrosIngresosNum)}`;
 
       document.getElementById('lbl-gasto-mes').innerText = `Gasto Real (${data.titulo})`;
       document.getElementById('monto-gasto-mes').innerHTML = `${formatoCOP(data.gastoNum)} <span class="text-xs font-normal text-slate-400">COP</span>`;
@@ -1248,7 +1388,7 @@
       const totalIngresos = (d.rendimientosNum || 0) + (d.otrosIngresosNum || 0);
       const balanceNeto = totalIngresos - (d.gastoNum || 0);
       const signo = balanceNeto >= 0 ? '+' : '-';
-      const contenido = `INFORME EJECUTIVO - CORTE ${d.titulo.toUpperCase()}\nEstado: ${d.estado}\n\n1. Total Plata que Ingresa: ${formatoCOP(totalIngresos)} COP\n   - Ingresos Interés Crespibank: ${formatoCOP(d.rendimientosNum)} COP\n   - Capital Recuperado / Otros Ingresos: ${formatoCOP(d.otrosIngresosNum)} COP\n2. Gasto Real Confirmado (Incl. Hogar/Familia): ${formatoCOP(d.gastoNum)} COP\n3. Balance Neto del Periodo: ${signo}${formatoCOP(Math.abs(balanceNeto))} COP\n4. Revisión Quiminsa SAS: Sincronizada en pestaña Puente_Quiminsa`;
+      const contenido = `INFORME EJECUTIVO - CORTE ${d.titulo.toUpperCase()}\nEstado: ${d.estado}\n\n1. Total Plata que Ingresa: ${formatoCOP(totalIngresos)} COP\n   - Ingresos Interés Crespibank: ${formatoCOP(d.rendimientosNum)} COP\n   - Capital Recuperado / Ganancias Puente: ${formatoCOP(d.otrosIngresosNum)} COP\n2. Gasto Real Confirmado (Incl. Hogar/Familia): ${formatoCOP(d.gastoNum)} COP\n3. Balance Neto del Periodo: ${signo}${formatoCOP(Math.abs(balanceNeto))} COP\n4. Puente Quiminsa SAS: ${saldoNetoQuiminsaGlobal > 0 ? 'Por cobrar ' + formatoCOP(saldoNetoQuiminsaGlobal) : (saldoNetoQuiminsaGlobal < 0 ? 'Saldo a favor ' + formatoCOP(Math.abs(saldoNetoQuiminsaGlobal)) : 'Saldado $0')} COP`;
       const blob = new Blob([contenido], { type: 'text/plain;charset=utf-8' });
       const a = document.createElement('a');
       a.href = URL.createObjectURL(blob);
