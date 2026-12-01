@@ -32,7 +32,7 @@
             ⏳ Conectando...
           </span>
         </div>
-        <p class="text-sm text-slate-400 mt-0.5">Bogotá D.C. (UTC-5) | Revisión Activa y Sincronización en Vivo</p>
+        <p class="text-sm text-slate-400 mt-0.5">Bogotá D.C. (UTC-5) | Calendario Automático y Sincronización en Vivo</p>
       </div>
       <div class="flex flex-wrap gap-2">
         <button onclick="sincronizarNube()" class="bg-slate-800 hover:bg-slate-700 border border-slate-600 text-emerald-400 text-sm px-3.5 py-2 rounded-lg font-medium transition flex items-center gap-1.5">
@@ -44,22 +44,8 @@
       </div>
     </header>
 
-    <!-- Selector de Periodos -->
-    <div class="flex items-center gap-2 overflow-x-auto pb-4 mb-2">
-      <span class="text-xs text-slate-400 uppercase font-semibold">Periodo:</span>
-      <button onclick="seleccionarMes('ago')" id="chip-ago" class="px-3 py-1 bg-slate-800 text-slate-300 rounded-full text-xs transition flex items-center gap-1">
-        <span>Ago 2026</span> <span class="text-emerald-400 font-bold">✔ OK</span>
-      </button>
-      <button onclick="seleccionarMes('sep')" id="chip-sep" class="px-3 py-1 bg-slate-800 text-slate-300 rounded-full text-xs transition flex items-center gap-1">
-        <span>Sep 2026</span> <span class="text-emerald-400 font-bold">✔ OK</span>
-      </button>
-      <button onclick="seleccionarMes('oct')" id="chip-oct" class="px-3 py-1 bg-slate-800 text-slate-300 rounded-full text-xs transition flex items-center gap-1">
-        <span>Oct 2026</span> <span class="text-emerald-400 font-bold">✔ OK</span>
-      </button>
-      <button onclick="seleccionarMes('nov')" id="chip-nov" class="px-3 py-1 bg-emerald-600 text-white rounded-full text-xs font-bold transition flex items-center gap-1 shadow">
-        <span>Nov 2026</span> <span id="badge-nov" class="text-emerald-200 font-bold">✔ OK</span>
-      </button>
-    </div>
+    <!-- Selector Dinámico de Periodos (Se actualiza solo cada mes/año) -->
+    <div id="barra-periodos" class="flex items-center gap-2 overflow-x-auto pb-4 mb-2"></div>
 
     <!-- Pestañas de Navegación -->
     <nav class="flex space-x-2 border-b border-slate-800 mb-6 overflow-x-auto pb-2 text-sm">
@@ -82,26 +68,26 @@
     <section id="vista-mes" class="space-y-6">
       <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         <div class="bg-slate-800/60 border border-slate-700/60 p-5 rounded-xl">
-          <p class="text-xs text-slate-400" id="lbl-gasto-mes">Gasto Real (Incl. Hogar/D1)</p>
-          <p class="text-2xl font-extrabold text-white mt-1" id="monto-gasto-mes">$1.514.714 <span class="text-xs font-normal text-slate-400">COP</span></p>
+          <p class="text-xs text-slate-400" id="lbl-gasto-mes">Gasto Real</p>
+          <p class="text-2xl font-extrabold text-white mt-1" id="monto-gasto-mes">$0 <span class="text-xs font-normal text-slate-400">COP</span></p>
           <p class="text-xs text-emerald-400 mt-2" id="sub-gasto-mes">✔ Incluye Hogar / Familia y D1</p>
         </div>
         <div class="bg-slate-800/60 border border-purple-500/30 p-5 rounded-xl">
           <p class="text-xs text-purple-300">Ingresos Interés Crespibank</p>
-          <p class="text-2xl font-extrabold text-emerald-400 mt-1" id="monto-rendimientos">$332.334 <span class="text-xs font-normal text-slate-400">COP</span></p>
-          <p class="text-xs text-slate-300 mt-2" id="sub-rendimientos">Óscar ($100k) + Yorlady ($232k)</p>
+          <p class="text-2xl font-extrabold text-emerald-400 mt-1" id="monto-rendimientos">$0 <span class="text-xs font-normal text-slate-400">COP</span></p>
+          <p class="text-xs text-slate-300 mt-2" id="sub-rendimientos">Intereses cobrados en el periodo</p>
         </div>
         <div class="bg-slate-800/60 border border-sky-500/30 p-5 rounded-xl">
           <p class="text-xs text-sky-300">Otros Ingresos / Abonos Capital</p>
-          <p class="text-2xl font-extrabold text-sky-400 mt-1" id="monto-otros-ingresos">$840.000 <span class="text-xs font-normal text-slate-400">COP</span></p>
+          <p class="text-2xl font-extrabold text-sky-400 mt-1" id="monto-otros-ingresos">$0 <span class="text-xs font-normal text-slate-400">COP</span></p>
           <p class="text-xs text-slate-300 mt-2" id="sub-otros-ingresos">Abonos capital y entradas externas</p>
         </div>
         <div id="caja-estado-cuadre" class="bg-emerald-950/30 border border-emerald-500/40 p-5 rounded-xl">
           <p class="text-xs text-emerald-300 font-semibold uppercase">Estado del Periodo</p>
           <p class="text-base font-bold text-emerald-400 mt-1 flex items-center gap-1.5" id="txt-estado-titulo">
-            <span>✔</span> CONSOLIDADO - OK
+            <span>✔</span> EN CURSO - OK
           </p>
-          <p class="text-xs text-slate-300 mt-1" id="txt-estado-sub">Diferencia $0 COP | Cuentas al día</p>
+          <p class="text-xs text-slate-300 mt-1" id="txt-estado-sub">Sincronización activa en vivo</p>
         </div>
       </div>
 
@@ -143,17 +129,17 @@
       <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         <div class="bg-slate-800/60 border border-purple-500/30 p-5 rounded-xl">
           <p class="text-xs text-purple-300">Cartera Activa Colocada</p>
-          <p class="text-2xl font-bold text-white mt-1" id="crespibank-cartera-activa">$1.500.000 <span class="text-xs font-normal text-slate-400">COP</span></p>
+          <p class="text-2xl font-bold text-white mt-1" id="crespibank-cartera-activa">$0 <span class="text-xs font-normal text-slate-400">COP</span></p>
           <p class="text-xs text-slate-400 mt-2">Capital vivo en calle</p>
         </div>
         <div class="bg-slate-800/60 border border-emerald-500/30 p-5 rounded-xl">
-          <p class="text-xs text-emerald-300">Intereses Cobrados (Mes)</p>
-          <p class="text-2xl font-bold text-emerald-400 mt-1" id="crespibank-interes-total">$332.334 <span class="text-xs font-normal text-slate-400">COP</span></p>
+          <p class="text-xs text-emerald-300" id="lbl-crespibank-interes-mes">Intereses Cobrados (Mes Actual)</p>
+          <p class="text-2xl font-bold text-emerald-400 mt-1" id="crespibank-interes-total">$0 <span class="text-xs font-normal text-slate-400">COP</span></p>
           <p class="text-xs text-slate-400 mt-2">Rendimientos efectivos del mes</p>
         </div>
         <div class="bg-slate-800/60 border border-sky-500/30 p-5 rounded-xl">
-          <p class="text-xs text-sky-300">Capital Recuperado (Mes)</p>
-          <p class="text-2xl font-bold text-white mt-1" id="crespibank-capital-total">$840.000 <span class="text-xs font-normal text-slate-400">COP</span></p>
+          <p class="text-xs text-sky-300" id="lbl-crespibank-capital-mes">Capital Recuperado (Mes Actual)</p>
+          <p class="text-2xl font-bold text-white mt-1" id="crespibank-capital-total">$0 <span class="text-xs font-normal text-slate-400">COP</span></p>
           <p class="text-xs text-emerald-400 mt-2">Abonos a capital recibidos</p>
         </div>
         <div id="caja-control-mes-crespibank" class="bg-slate-800/60 border border-amber-500/30 p-5 rounded-xl">
@@ -167,7 +153,7 @@
         <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2 mb-3">
           <div>
             <h3 class="text-sm font-semibold text-slate-200">Libreta Operativa Crespibank (Semáforo Mensual)</h3>
-            <p class="text-xs text-slate-400">Valida automáticamente si cada cliente activo ya pagó sus intereses en el mes actual.</p>
+            <p class="text-xs text-slate-400">Se reinicia automáticamente cada 1.º de mes para validar el cobro del nuevo periodo.</p>
           </div>
           <button onclick="abrirModalCrearCreditoDirecto()" class="bg-purple-600 hover:bg-purple-500 text-white text-xs font-bold px-3.5 py-2 rounded-lg shadow transition">
             + Crear Nuevo Crédito
@@ -220,7 +206,7 @@
     <!-- VISTA 5: HISTÓRICO ANUAL -->
     <section id="vista-ano" class="space-y-6 hidden">
       <div class="bg-slate-800/60 border border-slate-700/60 p-5 rounded-xl">
-        <h3 class="text-sm font-semibold text-slate-300 mb-4">Gasto Mensual 2026 (COP)</h3>
+        <h3 class="text-sm font-semibold text-slate-300 mb-4">Evolución de Gasto Mensual (COP)</h3>
         <div class="h-72">
           <canvas id="chartHistorico"></canvas>
         </div>
@@ -258,7 +244,6 @@
           <input type="number" id="input-valor-credito" oninput="recalcularCamposModalCrespibank()" placeholder="Ej: 1500000" class="w-full bg-slate-900 border border-slate-600 rounded-lg p-2.5 text-sm font-bold text-white focus:border-purple-400 outline-none">
         </div>
 
-        <!-- Bloque Tasa % para Nuevo Crédito -->
         <div id="bloque-interes-crespibank">
           <div class="flex justify-between items-center mb-1">
             <label class="block text-xs font-semibold text-slate-300">Tasa de interés mensual (%)</label>
@@ -270,7 +255,6 @@
           </div>
         </div>
 
-        <!-- Bloque Desglose Mixto (Interés + Abono Capital) -->
         <div id="bloque-mixto-crespibank" class="hidden bg-slate-900/80 border border-indigo-500/40 p-3.5 rounded-xl space-y-2.5">
           <p class="text-[11px] text-indigo-300 font-semibold">Distribución automática del pago recibido:</p>
           <div class="grid grid-cols-2 gap-2.5">
@@ -336,7 +320,42 @@
   <script>
     const API_URL = 'https://script.google.com/macros/s/AKfycbxVR7v3lcvP8aNT57qYhSkjvzbSFWIfWOeXcBZS8aI44jslRGONk8o4obFu4E26hAHIRw/exec';
 
-    let mesActual = 'nov';
+    const NOMBRES_MES_CORTO = ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun', 'Jul', 'Ago', 'Sep', 'Oct', 'Nov', 'Dic'];
+    const NOMBRES_MES_LARGO = ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'];
+    const CODIGOS_LEGADO = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
+
+    function obtenerPeriodoHoy() {
+      const hoy = new Date();
+      const anio = hoy.getFullYear();
+      const mesNum = String(hoy.getMonth() + 1).padStart(2, '0');
+      return `${anio}-${mesNum}`; // Ej: "2026-12" hoy, "2027-01" el 1 de enero de 2027
+    }
+
+    function normalizarPeriodoMovimiento(rawMes, rawFecha) {
+      const m = String(rawMes || '').trim().toLowerCase();
+      if (/^\d{4}-\d{2}$/.test(m)) return m;
+      const idxLegado = CODIGOS_LEGADO.indexOf(m);
+      if (idxLegado !== -1) {
+        let anio = 2026;
+        const partesFecha = String(rawFecha || '').split(' ')[0].split('/');
+        if (partesFecha.length === 3 && partesFecha[2].length === 4) {
+          anio = parseInt(partesFecha[2], 10) || 2026;
+        }
+        return `${anio}-${String(idxLegado + 1).padStart(2, '0')}`;
+      }
+      return obtenerPeriodoHoy();
+    }
+
+    function formatearEtiquetaPeriodo(periodoKey, corto = true) {
+      const [anioStr, mesStr] = periodoKey.split('-');
+      const idx = (parseInt(mesStr, 10) || 1) - 1;
+      const nombre = corto ? NOMBRES_MES_CORTO[idx] : NOMBRES_MES_LARGO[idx];
+      return `${nombre} ${anioStr}`;
+    }
+
+    const PERIODO_VIGENTE = obtenerPeriodoHoy();
+    let periodoSeleccionado = PERIODO_VIGENTE;
+    let listaPeriodosOrdenados = [];
     let chartCatInstance = null;
     let chartHistInstance = null;
     let txCrespibankEnCurso = null;
@@ -344,74 +363,72 @@
     let carteraGlobal = [];
     let movimientosGlobal = [];
 
-    const datosMeses = {
-      ago: {
+    // Historial base consolidado de 2026; cualquier mes futuro (2026-12, 2027-01, etc.) se genera solo
+    const historicoBase = {
+      '2026-08': {
         titulo: 'Agosto 2026',
-        gastoNum: 4820000,
+        gastoBase: 4820000,
         subGasto: '✔ Excluye préstamos y fondos puente',
-        rendimientosNum: 180000,
+        rendimientosBase: 180000,
         rendimientosSub: 'Óscar ($100k) + otros',
-        otrosIngresosNum: 0,
+        otrosIngresosBase: 0,
         otrosIngresosSub: 'Sin abonos extraordinarios',
         estado: 'CONSOLIDADO - OK',
         estadoSub: 'Diferencia $0 COP con extractos',
-        comercios: [
+        comerciosBase: [
           { nombre: 'Hogar / Familia (D1 / Éxito)', monto: '$1.450.000 COP' },
           { nombre: 'Servicios Públicos / Enel', monto: '$320.000 COP' },
           { nombre: 'Restaurantes y Cafés', monto: '$280.000 COP' },
           { nombre: 'Transporte y Combustible', monto: '$190.000 COP' }
         ],
-        grafico: [35, 25, 20, 20],
+        graficoBase: [35, 25, 20, 20],
         labelsGrafico: ['Hogar / Familia', 'Compras', 'Servicios', 'Restaurantes/Otros']
       },
-      sep: {
+      '2026-09': {
         titulo: 'Septiembre 2026',
-        gastoNum: 5110000,
+        gastoBase: 5110000,
         subGasto: '✔ Excluye préstamos y fondos puente',
-        rendimientosNum: 210000,
+        rendimientosBase: 210000,
         rendimientosSub: 'Óscar ($100k) + Yorlady ($110k)',
-        otrosIngresosNum: 0,
+        otrosIngresosBase: 0,
         otrosIngresosSub: 'Sin abonos extraordinarios',
         estado: 'CONSOLIDADO - OK',
         estadoSub: 'Diferencia $0 COP con extractos',
-        comercios: [
+        comerciosBase: [
           { nombre: 'Hogar / Familia (D1 / Éxito)', monto: '$1.620.000 COP' },
           { nombre: 'Compras Varias', monto: '$890.000 COP' },
           { nombre: 'Servicios y Cuotas', monto: '$410.000 COP' },
           { nombre: 'Restaurantes', monto: '$310.000 COP' }
         ],
-        grafico: [40, 25, 18, 17],
+        graficoBase: [40, 25, 18, 17],
         labelsGrafico: ['Hogar / Familia', 'Compras', 'Servicios', 'Restaurantes/Otros']
       },
-      oct: {
+      '2026-10': {
         titulo: 'Octubre 2026',
-        gastoNum: 6340000,
+        gastoBase: 6340000,
         subGasto: '✔ Excluye préstamos y fondos puente',
-        rendimientosNum: 185000,
+        rendimientosBase: 185000,
         rendimientosSub: 'Intereses cobrados',
-        otrosIngresosNum: 0,
+        otrosIngresosBase: 0,
         otrosIngresosSub: 'Sin abonos extraordinarios',
         estado: 'CONSOLIDADO - OK',
         estadoSub: 'Diferencia $0 COP con extractos',
-        comercios: [
+        comerciosBase: [
           { nombre: 'Hogar / Familia (D1 / Ara)', monto: '$1.240.000 COP' },
           { nombre: 'Pepe Ganga / Compras', monto: '$980.000 COP' },
           { nombre: 'DIAN (Impuestos / Serv.)', monto: '$517.000 COP' },
           { nombre: 'Enel & Servicios Públicos', monto: '$280.000 COP' }
         ],
-        grafico: [38, 25, 18, 19],
+        graficoBase: [38, 25, 18, 19],
         labelsGrafico: ['Hogar / Familia', 'Compras', 'Impuestos', 'Otros']
       },
-      nov: {
+      '2026-11': {
         titulo: 'Noviembre 2026',
         gastoBase: 1514714,
-        gastoNum: 1514714,
         subGasto: '✔ Incluye Hogar / Familia y D1',
         rendimientosBase: 332334,
-        rendimientosNum: 332334,
         rendimientosSub: 'Óscar ($100k) + Yorlady ($232k)',
         otrosIngresosBase: 840000,
-        otrosIngresosNum: 840000,
         otrosIngresosSub: 'Abonos capital y otros ingresos',
         estado: 'CONSOLIDADO - OK',
         estadoSub: 'Diferencia $0 COP | Cuentas al día',
@@ -423,14 +440,69 @@
           { nombre: 'Alimentos / Arepas / Huevos', monto: '$51.636 COP' },
           { nombre: 'Transporte Uber', monto: '$12.950 COP' }
         ],
-        comercios: [],
         graficoBase: [407660, 360132, 50000, 51636, 12950],
-        grafico: [407660, 360132, 50000, 51636, 12950],
         labelsGrafico: ['Hogar / Familia (D1)', 'Compras (Temu/PepeGanga)', 'Gastos Wilmer', 'Comida rápida', 'Uber']
       }
     };
 
-    datosMeses.nov.comercios = [...datosMeses.nov.comerciosBase];
+    let datosPeriodos = {};
+
+    function reconstruirEstructuraPeriodos(movimientos) {
+      datosPeriodos = {};
+      const conjuntoClaves = new Set([...Object.keys(historicoBase), PERIODO_VIGENTE]);
+
+      movimientos.forEach(m => {
+        const pKey = normalizarPeriodoMovimiento(m.Mes, m.Fecha);
+        conjuntoClaves.add(pKey);
+      });
+
+      listaPeriodosOrdenados = Array.from(conjuntoClaves).sort();
+
+      listaPeriodosOrdenados.forEach(pKey => {
+        const base = historicoBase[pKey];
+        const esVigente = pKey === PERIODO_VIGENTE;
+        datosPeriodos[pKey] = {
+          titulo: formatearEtiquetaPeriodo(pKey, false),
+          gastoNum: base ? base.gastoBase : 0,
+          subGasto: base ? base.subGasto : '✔ Incluye Hogar / Familia y D1',
+          rendimientosNum: base ? base.rendimientosBase : 0,
+          rendimientosSub: base ? base.rendimientosSub : 'Intereses cobrados en el periodo',
+          otrosIngresosNum: base ? base.otrosIngresosBase : 0,
+          otrosIngresosSub: base ? base.otrosIngresosSub : 'Abonos capital y entradas externas',
+          estado: base && !esVigente ? base.estado : (esVigente ? 'EN CURSO - OK' : 'CERRADO - OK'),
+          estadoSub: base && !esVigente ? base.estadoSub : 'Sincronización activa en vivo',
+          comercios: base ? [...base.comerciosBase] : [],
+          hogarExtra: 0,
+          personalExtra: 0,
+          grafico: base ? [...base.graficoBase] : [1],
+          labelsGrafico: base ? [...base.labelsGrafico] : ['Sin gastos aprobados aún'],
+          esDinamico: !base
+        };
+      });
+    }
+
+    function renderizarBarraPeriodos(pendientesCount) {
+      const barra = document.getElementById('barra-periodos');
+      const ultimosPeriodos = listaPeriodosOrdenados.slice(-6); // Muestra últimos 6 periodos cronológicos
+
+      barra.innerHTML = '<span class="text-xs text-slate-400 uppercase font-semibold">Periodo:</span>' +
+        ultimosPeriodos.map(pKey => {
+          const activo = pKey === periodoSeleccionado;
+          const esVigente = pKey === PERIODO_VIGENTE;
+          const claseBtn = activo
+            ? 'px-3 py-1 bg-emerald-600 text-white rounded-full text-xs font-bold transition flex items-center gap-1 shadow'
+            : 'px-3 py-1 bg-slate-800 text-slate-300 rounded-full text-xs transition flex items-center gap-1';
+          const badgeEstado = esVigente && pendientesCount > 0
+            ? `<span class="text-amber-300 font-bold">⚠️ ${pendientesCount}</span>`
+            : `<span class="${activo ? 'text-emerald-200' : 'text-emerald-400'} font-bold">✔ OK</span>`;
+
+          return `
+            <button onclick="seleccionarPeriodo('${pKey}')" class="${claseBtn}">
+              <span>${formatearEtiquetaPeriodo(pKey, true)}</span> ${badgeEstado}
+            </button>
+          `;
+        }).join('');
+    }
 
     function formatoCOP(valor) {
       return '$' + Math.round(valor).toLocaleString('es-CO');
@@ -472,12 +544,7 @@
     }
 
     function procesarDatosNube(movimientos, cartera, quiminsa) {
-      let extraGastoNov = 0;
-      let extraHogarNov = 0;
-      let extraInteresNov = 0;
-      let extraOtrosIngresosNov = 0;
-
-      const nuevosComerciosNov = [];
+      reconstruirEstructuraPeriodos(movimientos);
       const pendientes = [];
 
       movimientos.forEach(m => {
@@ -486,43 +553,61 @@
         const cat = String(m.Categoria || '');
         const desc = String(m.Descripcion ?? 'Sin descripción');
         const banco = String(m.Banco || '');
+        const pKey = normalizarPeriodoMovimiento(m.Mes, m.Fecha);
 
         if (tipo.startsWith('PENDIENTE')) {
           pendientes.push(m);
-        } else if (String(m.Mes || '') === 'nov') {
+        } else if (datosPeriodos[pKey]) {
+          const target = datosPeriodos[pKey];
           if (tipo === 'Gasto Real') {
-            extraGastoNov += monto;
-            if (cat === 'Hogar / Familia') extraHogarNov += monto;
+            target.gastoNum += monto;
+            if (cat === 'Hogar / Familia') {
+              target.hogarExtra += monto;
+            } else {
+              target.personalExtra += monto;
+            }
             const etiquetaCat = cat === 'Hogar / Familia' ? 'Hogar / Familia — ' : '';
-            nuevosComerciosNov.push({
+            target.comercios.unshift({
               nombre: `${etiquetaCat}${desc} (${banco})`,
               monto: `${formatoCOP(monto)} COP`
             });
           } else if (tipo === 'Crespibank_Interes') {
-            extraInteresNov += monto;
+            target.rendimientosNum += monto;
           } else if (tipo === 'Crespibank_Capital' || tipo === 'Otro_Ingreso') {
-            extraOtrosIngresosNov += monto;
+            target.otrosIngresosNum += monto;
           }
         }
       });
 
-      datosMeses.nov.gastoNum = datosMeses.nov.gastoBase + extraGastoNov;
-      datosMeses.nov.rendimientosNum = datosMeses.nov.rendimientosBase + extraInteresNov;
-      datosMeses.nov.otrosIngresosNum = datosMeses.nov.otrosIngresosBase + extraOtrosIngresosNov;
+      // Actualizar gráficos de cada periodo dinámico
+      listaPeriodosOrdenados.forEach(pKey => {
+        const target = datosPeriodos[pKey];
+        if (target.esDinamico) {
+          if (target.comercios.length === 0) {
+            target.comercios = [{ nombre: `Sin movimientos aprobados en ${target.titulo} aún`, monto: '$0 COP' }];
+          }
+          if (target.gastoNum > 0) {
+            target.grafico = [target.hogarExtra, target.personalExtra];
+            target.labelsGrafico = ['Hogar / Familia', 'Gasto Personal / Compras'];
+          }
+        } else if (pKey === '2026-11') {
+          target.grafico[0] += target.hogarExtra;
+          target.grafico[1] += target.personalExtra;
+        }
+      });
 
-      datosMeses.nov.grafico = [...datosMeses.nov.graficoBase];
-      datosMeses.nov.grafico[0] += extraHogarNov;
-      datosMeses.nov.grafico[1] += (extraGastoNov - extraHogarNov);
+      const vigenteObj = datosPeriodos[PERIODO_VIGENTE];
+      const etiqVigente = formatearEtiquetaPeriodo(PERIODO_VIGENTE, true);
+      document.getElementById('lbl-crespibank-interes-mes').innerText = `Intereses Cobrados (${etiqVigente})`;
+      document.getElementById('lbl-crespibank-capital-mes').innerText = `Capital Recuperado (${etiqVigente})`;
+      document.getElementById('crespibank-interes-total').innerHTML = `${formatoCOP(vigenteObj ? vigenteObj.rendimientosNum : 0)} <span class="text-xs font-normal text-slate-400">COP</span>`;
+      document.getElementById('crespibank-capital-total').innerHTML = `${formatoCOP(vigenteObj ? vigenteObj.otrosIngresosNum : 0)} <span class="text-xs font-normal text-slate-400">COP</span>`;
 
-      datosMeses.nov.comercios = [...nuevosComerciosNov, ...datosMeses.nov.comerciosBase];
-
-      document.getElementById('crespibank-interes-total').innerHTML = `${formatoCOP(datosMeses.nov.rendimientosNum)} <span class="text-xs font-normal text-slate-400">COP</span>`;
-      document.getElementById('crespibank-capital-total').innerHTML = `${formatoCOP(datosMeses.nov.otrosIngresosNum)} <span class="text-xs font-normal text-slate-400">COP</span>`;
-
+      renderizarBarraPeriodos(pendientes.length);
       renderizarCarteraCrespibank(cartera, movimientos);
       renderizarPuenteQuiminsa(quiminsa);
       renderizarBandejaPendientes(pendientes);
-      actualizarVistaMes(mesActual);
+      actualizarVistaPeriodo(periodoSeleccionado);
       actualizarGraficoHistorico();
     }
 
@@ -531,7 +616,7 @@
       const badgeSaldo = document.getElementById('badge-saldo-quiminsa');
 
       if (!quiminsa || quiminsa.length === 0) {
-        lista.innerHTML = '<p class="text-xs text-slate-400">Ejecuta inicializarPuenteQuiminsa() en Apps Script o registra un movimiento arriba.</p>';
+        lista.innerHTML = '<p class="text-xs text-slate-400">No hay movimientos registrados en Puente_Quiminsa.</p>';
         return;
       }
 
@@ -574,8 +659,7 @@
 
     function renderizarCarteraCrespibank(cartera, movimientos) {
       const tbody = document.getElementById('tabla-cartera-crespibank');
-      const mesesCodigo = ['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
-      const mesVigente = mesesCodigo[new Date().getMonth()];
+      const etiqVigente = formatearEtiquetaPeriodo(PERIODO_VIGENTE, true).toUpperCase();
 
       const selectCliente = document.getElementById('select-cliente-crespibank');
       if (selectCliente && cartera && cartera.length > 0) {
@@ -612,12 +696,12 @@
         if (estado === 'Activo' && intMensual > 0) {
           const primerNombre = cliente.toLowerCase().split(' ')[0];
           const pagoEsteMes = movimientos
-            .filter(m => String(m.Mes || '') === mesVigente && String(m.Tipo || '') === 'Crespibank_Interes' && String(m.Descripcion || '').toLowerCase().includes(primerNombre))
+            .filter(m => normalizarPeriodoMovimiento(m.Mes, m.Fecha) === PERIODO_VIGENTE && String(m.Tipo || '') === 'Crespibank_Interes' && String(m.Descripcion || '').toLowerCase().includes(primerNombre))
             .reduce((acc, m) => acc + (parseFloat(m.Monto) || 0), 0);
 
           if (pagoEsteMes >= intMensual) {
             activosAlDia++;
-            badgeCumplimiento = `<span class="text-xs bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 px-2.5 py-0.5 rounded-full font-bold">✔ Al día (${mesVigente.toUpperCase()})</span>`;
+            badgeCumplimiento = `<span class="text-xs bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 px-2.5 py-0.5 rounded-full font-bold">✔ Al día (${etiqVigente})</span>`;
           } else {
             activosEnAlerta++;
             const faltante = intMensual - pagoEsteMes;
@@ -648,7 +732,7 @@
       if (activosEnAlerta > 0) {
         cajaControl.className = 'bg-amber-950/30 border border-amber-500/50 p-5 rounded-xl';
         txtEstadoCobros.className = 'text-lg font-bold text-amber-400 mt-1';
-        txtEstadoCobros.innerText = `⚠️ ${activosEnAlerta} Pendiente(s) (${mesVigente.toUpperCase()})`;
+        txtEstadoCobros.innerText = `⚠️ ${activosEnAlerta} Pendiente(s) (${etiqVigente})`;
         subCobros.innerText = `${activosAlDia} al día | Faltan intereses del mes`;
         badgePestana.classList.remove('hidden');
         badgePestana.innerText = `⚠️ ${activosEnAlerta}`;
@@ -656,7 +740,7 @@
         cajaControl.className = 'bg-emerald-950/30 border border-emerald-500/40 p-5 rounded-xl';
         txtEstadoCobros.className = 'text-lg font-bold text-emerald-400 mt-1';
         txtEstadoCobros.innerText = `✔ Cartera 100% Al Día`;
-        subCobros.innerText = `Todos los intereses de ${mesVigente.toUpperCase()} cobrados`;
+        subCobros.innerText = `Todos los intereses de ${etiqVigente} cobrados`;
         badgePestana.classList.add('hidden');
       }
     }
@@ -664,19 +748,16 @@
     function renderizarBandejaPendientes(pendientes) {
       const cont = document.getElementById('contenedor-clasificacion');
       const badge = document.getElementById('contador-decisiones');
-      const badgeNov = document.getElementById('badge-nov');
 
       if (pendientes.length === 0) {
         cont.innerHTML = '<div class="p-6 text-center border border-dashed border-slate-700 rounded-xl text-emerald-400 text-sm">✔ No hay movimientos pendientes por revisar en Google Sheets.</div>';
         badge.className = 'bg-emerald-500/20 text-emerald-400 text-[10px] px-1.5 py-0.5 rounded-full font-bold';
         badge.innerText = '✔';
-        badgeNov.innerText = '✔ OK';
         return;
       }
 
       badge.className = 'bg-amber-500/20 text-amber-400 text-[10px] px-1.5 py-0.5 rounded-full font-bold';
       badge.innerText = pendientes.length;
-      badgeNov.innerText = `⚠️ ${pendientes.length}`;
 
       cont.innerHTML = pendientes.map(p => {
         const esIngreso = String(p.Flujo || '') === 'Ingreso' || String(p.Tipo || '') === 'PENDIENTE_INGRESO';
@@ -1043,22 +1124,15 @@
       document.getElementById(`tab-${pestana}`).classList.remove('text-slate-400');
     }
 
-    function seleccionarMes(mes) {
-      mesActual = mes;
-      ['ago', 'sep', 'oct', 'nov'].forEach(m => {
-        const btn = document.getElementById(`chip-${m}`);
-        btn.classList.remove('bg-emerald-600', 'text-white', 'font-bold', 'shadow');
-        btn.classList.add('bg-slate-800', 'text-slate-300');
-      });
-      const act = document.getElementById(`chip-${mes}`);
-      act.classList.add('bg-emerald-600', 'text-white', 'font-bold', 'shadow');
-      act.classList.remove('bg-slate-800', 'text-slate-300');
-
-      actualizarVistaMes(mes);
+    function seleccionarPeriodo(pKey) {
+      periodoSeleccionado = pKey;
+      const pendientesCount = movimientosGlobal.filter(m => String(m.Tipo || '').startsWith('PENDIENTE')).length;
+      renderizarBarraPeriodos(pendientesCount);
+      actualizarVistaPeriodo(pKey);
     }
 
-    function actualizarVistaMes(mes) {
-      const data = datosMeses[mes];
+    function actualizarVistaPeriodo(pKey) {
+      const data = datosPeriodos[pKey];
       if (!data) return;
 
       document.getElementById('lbl-gasto-mes').innerText = `Gasto Real (${data.titulo})`;
@@ -1107,13 +1181,17 @@
 
     function actualizarGraficoHistorico() {
       if (chartHistInstance) chartHistInstance.destroy();
+      const recientes = listaPeriodosOrdenados.slice(-8);
+      const etiquetas = recientes.map(k => k === PERIODO_VIGENTE ? `${formatearEtiquetaPeriodo(k, true)} (Activo)` : formatearEtiquetaPeriodo(k, true));
+      const valores = recientes.map(k => datosPeriodos[k] ? datosPeriodos[k].gastoNum : 0);
+
       chartHistInstance = new Chart(document.getElementById('chartHistorico'), {
         type: 'bar',
         data: {
-          labels: ['Ago', 'Sep', 'Oct', 'Nov (En curso)'],
+          labels: etiquetas,
           datasets: [{
             label: 'Gasto Consolidado (COP)',
-            data: [4820000, 5110000, 6340000, datosMeses.nov.gastoNum],
+            data: valores,
             backgroundColor: '#10b981'
           }]
         },
@@ -1130,17 +1208,19 @@
     }
 
     function descargarInforme() {
-      const d = datosMeses[mesActual];
+      const d = datosPeriodos[periodoSeleccionado];
       const contenido = `INFORME EJECUTIVO - CORTE ${d.titulo.toUpperCase()}\nEstado: ${d.estado}\n\n1. Gasto Real Confirmado (Incl. Hogar/Familia): ${formatoCOP(d.gastoNum)} COP\n2. Ingresos Interés Crespibank: ${formatoCOP(d.rendimientosNum)} COP\n3. Otros Ingresos / Abonos Capital: ${formatoCOP(d.otrosIngresosNum)} COP\n4. Revisión Quiminsa SAS: Sincronizada en pestaña Puente_Quiminsa`;
       const blob = new Blob([contenido], { type: 'text/plain;charset=utf-8' });
       const a = document.createElement('a');
       a.href = URL.createObjectURL(blob);
-      a.download = `informe_ejecutivo_${mesActual}_2026.txt`;
+      a.download = `informe_ejecutivo_${periodoSeleccionado}.txt`;
       a.click();
     }
 
     window.onload = function() {
-      actualizarVistaMes('nov');
+      reconstruirEstructuraPeriodos([]);
+      renderizarBarraPeriodos(0);
+      actualizarVistaPeriodo(PERIODO_VIGENTE);
       actualizarGraficoHistorico();
       sincronizarNube();
     };
