@@ -334,7 +334,6 @@
   </div>
 
   <script>
-    // Reemplaza aquí si llegas a cambiar tu URL /exec de Google Apps Script
     const API_URL = 'https://script.google.com/macros/s/AKfycbxVR7v3lcvP8aNT57qYhSkjvzbSFWIfWOeXcBZS8aI44jslRGONk8o4obFu4E26hAHIRw/exec';
 
     let mesActual = 'nov';
@@ -437,40 +436,40 @@
       return '$' + Math.round(valor).toLocaleString('es-CO');
     }
 
-   async function sincronizarNube() {
-  const badgeNube = document.getElementById('status-nube');
-  badgeNube.innerHTML = '⏳ Conectando...';
-  badgeNube.className = 'text-[11px] bg-amber-500/20 border border-amber-500/40 text-amber-300 px-2.5 py-0.5 rounded-full';
+    async function sincronizarNube() {
+      const badgeNube = document.getElementById('status-nube');
+      badgeNube.innerHTML = '⏳ Conectando...';
+      badgeNube.className = 'text-[11px] bg-amber-500/20 border border-amber-500/40 text-amber-300 px-2.5 py-0.5 rounded-full';
 
-  try {
-    const urlSinCache = `${API_URL}?t=${Date.now()}`;
-    const res = await fetch(urlSinCache, {
-      method: 'GET',
-      redirect: 'follow'
-    });
-    const texto = await res.text();
-    let data;
-    try {
-      data = JSON.parse(texto);
-    } catch (e) {
-      badgeNube.innerHTML = '⚠️ Respuesta HTML (Permisos/URL)';
-      return;
-    }
+      try {
+        const urlSinCache = `${API_URL}?t=${Date.now()}`;
+        const res = await fetch(urlSinCache, {
+          method: 'GET',
+          redirect: 'follow'
+        });
+        const texto = await res.text();
+        let data;
+        try {
+          data = JSON.parse(texto);
+        } catch (e) {
+          badgeNube.innerHTML = '⚠️ Respuesta HTML (Permisos/URL)';
+          return;
+        }
 
-    if (data.status === 'ok') {
-      badgeNube.innerHTML = '🟢 Nube Conectada';
-      badgeNube.className = 'text-[11px] bg-emerald-500/20 border border-emerald-500/40 text-emerald-300 px-2.5 py-0.5 rounded-full';
-      movimientosGlobal = data.movimientos || [];
-      carteraGlobal = data.cartera || [];
-      procesarDatosNube(movimientosGlobal, carteraGlobal, data.quiminsa || []);
-    } else {
-      badgeNube.innerHTML = '⚠️ Error: ' + (data.status || 'Desconocido');
+        if (data.status === 'ok') {
+          badgeNube.innerHTML = '🟢 Nube Conectada';
+          badgeNube.className = 'text-[11px] bg-emerald-500/20 border border-emerald-500/40 text-emerald-300 px-2.5 py-0.5 rounded-full';
+          movimientosGlobal = data.movimientos || [];
+          carteraGlobal = data.cartera || [];
+          procesarDatosNube(movimientosGlobal, carteraGlobal, data.quiminsa || []);
+        } else {
+          badgeNube.innerHTML = '⚠️ Error: ' + (data.status || 'Desconocido');
+        }
+      } catch (err) {
+        badgeNube.innerHTML = '🔴 Bloqueo Red/Safari: ' + err.message;
+        badgeNube.className = 'text-[11px] bg-rose-500/20 border border-rose-500/40 text-rose-300 px-2.5 py-0.5 rounded-full';
+      }
     }
-  } catch (err) {
-    badgeNube.innerHTML = '🔴 Bloqueo Red/Safari: ' + err.message;
-    badgeNube.className = 'text-[11px] bg-rose-500/20 border border-rose-500/40 text-rose-300 px-2.5 py-0.5 rounded-full';
-  }
-}
 
     function procesarDatosNube(movimientos, cartera, quiminsa) {
       let extraGastoNov = 0;
@@ -578,7 +577,6 @@
       const mesesCodigo = ['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
       const mesVigente = mesesCodigo[new Date().getMonth()];
 
-      // Cargar dinámicamente todos los clientes de Cartera_Crespibank en el modal
       const selectCliente = document.getElementById('select-cliente-crespibank');
       if (selectCliente && cartera && cartera.length > 0) {
         const nombresUnicos = [...new Set(cartera.map(c => String(c.Cliente || '').trim()).filter(Boolean))];
@@ -791,7 +789,6 @@
       document.getElementById('input-valor-credito').value = monto || 0;
       document.getElementById('input-tasa-porcentaje').value = 2;
 
-      // Preseleccionar automáticamente el cliente si su nombre aparece en la descripción
       const selectCli = document.getElementById('select-cliente-crespibank');
       const descMin = descripcion.toLowerCase();
       for (let i = 0; i < selectCli.options.length; i++) {
