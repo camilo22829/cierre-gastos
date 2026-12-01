@@ -21,7 +21,7 @@
   </script>
 </head>
 <body class="bg-slate-900 text-slate-100 min-h-screen font-sans">
-  <div class="max-w-6xl mx-auto p-4 sm:p-6">
+  <div class="max-w-7xl mx-auto p-4 sm:p-6">
     
     <!-- Encabezado -->
     <header class="flex flex-col md:flex-row justify-between items-start md:items-center mb-6 border-b border-slate-700 pb-4 gap-4">
@@ -32,7 +32,7 @@
             ⏳ Conectando...
           </span>
         </div>
-        <p class="text-sm text-slate-400 mt-0.5">Bogotá D.C. (UTC-5) | Calendario Automático y Sincronización en Vivo</p>
+        <p class="text-sm text-slate-400 mt-0.5">Bogotá D.C. (UTC-5) | Calendario Automático y Balance Completo</p>
       </div>
       <div class="flex flex-wrap gap-2">
         <button onclick="sincronizarNube()" class="bg-slate-800 hover:bg-slate-700 border border-slate-600 text-emerald-400 text-sm px-3.5 py-2 rounded-lg font-medium transition flex items-center gap-1.5">
@@ -44,7 +44,7 @@
       </div>
     </header>
 
-    <!-- Selector Dinámico de Periodos (Se actualiza solo cada mes/año) -->
+    <!-- Selector Dinámico de Periodos -->
     <div id="barra-periodos" class="flex items-center gap-2 overflow-x-auto pb-4 mb-2"></div>
 
     <!-- Pestañas de Navegación -->
@@ -66,28 +66,40 @@
 
     <!-- VISTA 1: MES VIVO -->
     <section id="vista-mes" class="space-y-6">
-      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <div class="bg-slate-800/60 border border-slate-700/60 p-5 rounded-xl">
-          <p class="text-xs text-slate-400" id="lbl-gasto-mes">Gasto Real</p>
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
+        <!-- 1. Total Plata que Ingresa -->
+        <div class="bg-emerald-950/25 border border-emerald-500/40 p-5 rounded-xl">
+          <p class="text-xs text-emerald-300 font-semibold" id="lbl-total-ingresos">Total Plata que Ingresa</p>
+          <p class="text-2xl font-extrabold text-emerald-400 mt-1" id="monto-total-ingresos">$0 <span class="text-xs font-normal text-slate-400">COP</span></p>
+          <p class="text-xs text-slate-300 mt-2" id="sub-total-ingresos">Intereses + Capital + Otros</p>
+        </div>
+
+        <!-- 2. Gasto Real -->
+        <div class="bg-slate-800/60 border border-rose-500/30 p-5 rounded-xl">
+          <p class="text-xs text-rose-300" id="lbl-gasto-mes">Gasto Real</p>
           <p class="text-2xl font-extrabold text-white mt-1" id="monto-gasto-mes">$0 <span class="text-xs font-normal text-slate-400">COP</span></p>
-          <p class="text-xs text-emerald-400 mt-2" id="sub-gasto-mes">✔ Incluye Hogar / Familia y D1</p>
+          <p class="text-xs text-slate-400 mt-2" id="sub-gasto-mes">✔ Incluye Hogar / Familia y D1</p>
         </div>
+
+        <!-- 3. Ingresos Interés Crespibank -->
         <div class="bg-slate-800/60 border border-purple-500/30 p-5 rounded-xl">
-          <p class="text-xs text-purple-300">Ingresos Interés Crespibank</p>
-          <p class="text-2xl font-extrabold text-emerald-400 mt-1" id="monto-rendimientos">$0 <span class="text-xs font-normal text-slate-400">COP</span></p>
-          <p class="text-xs text-slate-300 mt-2" id="sub-rendimientos">Intereses cobrados en el periodo</p>
+          <p class="text-xs text-purple-300">Interés Crespibank</p>
+          <p class="text-2xl font-extrabold text-purple-300 mt-1" id="monto-rendimientos">$0 <span class="text-xs font-normal text-slate-400">COP</span></p>
+          <p class="text-xs text-slate-400 mt-2" id="sub-rendimientos">Rendimientos cobrados</p>
         </div>
+
+        <!-- 4. Otros Ingresos / Abonos Capital -->
         <div class="bg-slate-800/60 border border-sky-500/30 p-5 rounded-xl">
-          <p class="text-xs text-sky-300">Otros Ingresos / Abonos Capital</p>
+          <p class="text-xs text-sky-300">Capital & Otros Ingresos</p>
           <p class="text-2xl font-extrabold text-sky-400 mt-1" id="monto-otros-ingresos">$0 <span class="text-xs font-normal text-slate-400">COP</span></p>
-          <p class="text-xs text-slate-300 mt-2" id="sub-otros-ingresos">Abonos capital y entradas externas</p>
+          <p class="text-xs text-slate-400 mt-2" id="sub-otros-ingresos">Abonos capital y entradas</p>
         </div>
-        <div id="caja-estado-cuadre" class="bg-emerald-950/30 border border-emerald-500/40 p-5 rounded-xl">
-          <p class="text-xs text-emerald-300 font-semibold uppercase">Estado del Periodo</p>
-          <p class="text-base font-bold text-emerald-400 mt-1 flex items-center gap-1.5" id="txt-estado-titulo">
-            <span>✔</span> EN CURSO - OK
-          </p>
-          <p class="text-xs text-slate-300 mt-1" id="txt-estado-sub">Sincronización activa en vivo</p>
+
+        <!-- 5. Balance Neto del Periodo -->
+        <div id="caja-estado-cuadre" class="bg-slate-800/80 border border-emerald-500/40 p-5 rounded-xl">
+          <p class="text-xs text-slate-300 font-semibold uppercase" id="lbl-balance-neto">Balance Neto (Ingresos - Gastos)</p>
+          <p class="text-2xl font-extrabold text-emerald-400 mt-1" id="monto-balance-neto">$0 <span class="text-xs font-normal text-slate-400">COP</span></p>
+          <p class="text-xs text-slate-300 mt-2" id="txt-estado-sub">✔ EN CURSO - OK</p>
         </div>
       </div>
 
@@ -206,7 +218,7 @@
     <!-- VISTA 5: HISTÓRICO ANUAL -->
     <section id="vista-ano" class="space-y-6 hidden">
       <div class="bg-slate-800/60 border border-slate-700/60 p-5 rounded-xl">
-        <h3 class="text-sm font-semibold text-slate-300 mb-4">Evolución de Gasto Mensual (COP)</h3>
+        <h3 class="text-sm font-semibold text-slate-300 mb-4">Evolución Mensual: Plata que Ingresa vs. Gasto Real (COP)</h3>
         <div class="h-72">
           <canvas id="chartHistorico"></canvas>
         </div>
@@ -328,7 +340,7 @@
       const hoy = new Date();
       const anio = hoy.getFullYear();
       const mesNum = String(hoy.getMonth() + 1).padStart(2, '0');
-      return `${anio}-${mesNum}`; // Ej: "2026-12" hoy, "2027-01" el 1 de enero de 2027
+      return `${anio}-${mesNum}`;
     }
 
     function normalizarPeriodoMovimiento(rawMes, rawFecha) {
@@ -363,7 +375,6 @@
     let carteraGlobal = [];
     let movimientosGlobal = [];
 
-    // Historial base consolidado de 2026; cualquier mes futuro (2026-12, 2027-01, etc.) se genera solo
     const historicoBase = {
       '2026-08': {
         titulo: 'Agosto 2026',
@@ -466,9 +477,9 @@
           gastoNum: base ? base.gastoBase : 0,
           subGasto: base ? base.subGasto : '✔ Incluye Hogar / Familia y D1',
           rendimientosNum: base ? base.rendimientosBase : 0,
-          rendimientosSub: base ? base.rendimientosSub : 'Intereses cobrados en el periodo',
+          rendimientosSub: base ? base.rendimientosSub : 'Rendimientos cobrados',
           otrosIngresosNum: base ? base.otrosIngresosBase : 0,
-          otrosIngresosSub: base ? base.otrosIngresosSub : 'Abonos capital y entradas externas',
+          otrosIngresosSub: base ? base.otrosIngresosSub : 'Abonos capital y entradas',
           estado: base && !esVigente ? base.estado : (esVigente ? 'EN CURSO - OK' : 'CERRADO - OK'),
           estadoSub: base && !esVigente ? base.estadoSub : 'Sincronización activa en vivo',
           comercios: base ? [...base.comerciosBase] : [],
@@ -483,7 +494,7 @@
 
     function renderizarBarraPeriodos(pendientesCount) {
       const barra = document.getElementById('barra-periodos');
-      const ultimosPeriodos = listaPeriodosOrdenados.slice(-6); // Muestra últimos 6 periodos cronológicos
+      const ultimosPeriodos = listaPeriodosOrdenados.slice(-6);
 
       barra.innerHTML = '<span class="text-xs text-slate-400 uppercase font-semibold">Periodo:</span>' +
         ultimosPeriodos.map(pKey => {
@@ -579,7 +590,6 @@
         }
       });
 
-      // Actualizar gráficos de cada periodo dinámico
       listaPeriodosOrdenados.forEach(pKey => {
         const target = datosPeriodos[pKey];
         if (target.esDinamico) {
@@ -1135,6 +1145,14 @@
       const data = datosPeriodos[pKey];
       if (!data) return;
 
+      const totalIngresos = (data.rendimientosNum || 0) + (data.otrosIngresosNum || 0);
+      const balanceNeto = totalIngresos - (data.gastoNum || 0);
+      const signoBalance = balanceNeto > 0 ? '+' : (balanceNeto < 0 ? '-' : '');
+
+      document.getElementById('lbl-total-ingresos').innerText = `Plata que Ingresa (${data.titulo})`;
+      document.getElementById('monto-total-ingresos').innerHTML = `${formatoCOP(totalIngresos)} <span class="text-xs font-normal text-slate-400">COP</span>`;
+      document.getElementById('sub-total-ingresos').innerText = `Interés ${formatoCOP(data.rendimientosNum)} + Otros ${formatoCOP(data.otrosIngresosNum)}`;
+
       document.getElementById('lbl-gasto-mes').innerText = `Gasto Real (${data.titulo})`;
       document.getElementById('monto-gasto-mes').innerHTML = `${formatoCOP(data.gastoNum)} <span class="text-xs font-normal text-slate-400">COP</span>`;
       document.getElementById('sub-gasto-mes').innerText = data.subGasto;
@@ -1145,8 +1163,18 @@
       document.getElementById('monto-otros-ingresos').innerHTML = `${formatoCOP(data.otrosIngresosNum)} <span class="text-xs font-normal text-slate-400">COP</span>`;
       document.getElementById('sub-otros-ingresos').innerText = data.otrosIngresosSub;
 
-      document.getElementById('txt-estado-titulo').innerHTML = `<span>✔</span> ${data.estado}`;
-      document.getElementById('txt-estado-sub').innerText = data.estadoSub;
+      const cajaBalance = document.getElementById('caja-estado-cuadre');
+      const montoBalanceEl = document.getElementById('monto-balance-neto');
+      montoBalanceEl.innerHTML = `${signoBalance}${formatoCOP(Math.abs(balanceNeto))} <span class="text-xs font-normal text-slate-400">COP</span>`;
+
+      if (balanceNeto >= 0) {
+        cajaBalance.className = 'bg-emerald-950/30 border border-emerald-500/40 p-5 rounded-xl';
+        montoBalanceEl.className = 'text-2xl font-extrabold text-emerald-400 mt-1';
+      } else {
+        cajaBalance.className = 'bg-rose-950/30 border border-rose-500/40 p-5 rounded-xl';
+        montoBalanceEl.className = 'text-2xl font-extrabold text-rose-400 mt-1';
+      }
+      document.getElementById('txt-estado-sub').innerText = `✔ ${data.estado} | ${data.estadoSub}`;
 
       const listaComercios = document.getElementById('lista-comercios-mes');
       listaComercios.innerHTML = data.comercios.map(c => `
@@ -1183,17 +1211,25 @@
       if (chartHistInstance) chartHistInstance.destroy();
       const recientes = listaPeriodosOrdenados.slice(-8);
       const etiquetas = recientes.map(k => k === PERIODO_VIGENTE ? `${formatearEtiquetaPeriodo(k, true)} (Activo)` : formatearEtiquetaPeriodo(k, true));
-      const valores = recientes.map(k => datosPeriodos[k] ? datosPeriodos[k].gastoNum : 0);
+      const valoresGasto = recientes.map(k => datosPeriodos[k] ? datosPeriodos[k].gastoNum : 0);
+      const valoresIngreso = recientes.map(k => datosPeriodos[k] ? ((datosPeriodos[k].rendimientosNum || 0) + (datosPeriodos[k].otrosIngresosNum || 0)) : 0);
 
       chartHistInstance = new Chart(document.getElementById('chartHistorico'), {
         type: 'bar',
         data: {
           labels: etiquetas,
-          datasets: [{
-            label: 'Gasto Consolidado (COP)',
-            data: valores,
-            backgroundColor: '#10b981'
-          }]
+          datasets: [
+            {
+              label: 'Plata que Ingresa (COP)',
+              data: valoresIngreso,
+              backgroundColor: '#10b981'
+            },
+            {
+              label: 'Gasto Real (COP)',
+              data: valoresGasto,
+              backgroundColor: '#f43f5e'
+            }
+          ]
         },
         options: {
           responsive: true,
@@ -1202,14 +1238,17 @@
             y: { ticks: { color: '#94a3b8' } },
             x: { ticks: { color: '#94a3b8' } }
           },
-          plugins: { legend: { display: false } }
+          plugins: { legend: { labels: { color: '#cbd5e1', font: { size: 11 } } } }
         }
       });
     }
 
     function descargarInforme() {
       const d = datosPeriodos[periodoSeleccionado];
-      const contenido = `INFORME EJECUTIVO - CORTE ${d.titulo.toUpperCase()}\nEstado: ${d.estado}\n\n1. Gasto Real Confirmado (Incl. Hogar/Familia): ${formatoCOP(d.gastoNum)} COP\n2. Ingresos Interés Crespibank: ${formatoCOP(d.rendimientosNum)} COP\n3. Otros Ingresos / Abonos Capital: ${formatoCOP(d.otrosIngresosNum)} COP\n4. Revisión Quiminsa SAS: Sincronizada en pestaña Puente_Quiminsa`;
+      const totalIngresos = (d.rendimientosNum || 0) + (d.otrosIngresosNum || 0);
+      const balanceNeto = totalIngresos - (d.gastoNum || 0);
+      const signo = balanceNeto >= 0 ? '+' : '-';
+      const contenido = `INFORME EJECUTIVO - CORTE ${d.titulo.toUpperCase()}\nEstado: ${d.estado}\n\n1. Total Plata que Ingresa: ${formatoCOP(totalIngresos)} COP\n   - Ingresos Interés Crespibank: ${formatoCOP(d.rendimientosNum)} COP\n   - Capital Recuperado / Otros Ingresos: ${formatoCOP(d.otrosIngresosNum)} COP\n2. Gasto Real Confirmado (Incl. Hogar/Familia): ${formatoCOP(d.gastoNum)} COP\n3. Balance Neto del Periodo: ${signo}${formatoCOP(Math.abs(balanceNeto))} COP\n4. Revisión Quiminsa SAS: Sincronizada en pestaña Puente_Quiminsa`;
       const blob = new Blob([contenido], { type: 'text/plain;charset=utf-8' });
       const a = document.createElement('a');
       a.href = URL.createObjectURL(blob);
